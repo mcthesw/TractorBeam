@@ -116,7 +116,8 @@ jobs:
   client-linux:
     name: Client Bundle Linux
     needs: setup
-    runs-on: ubuntu-latest
+    # Native client binaries must run on glibc 2.39 (Ubuntu/Pop!_OS 24.04).
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
       TRACTOR_BEAM_GIT_HASH: ${{ needs.setup.outputs.commit }}

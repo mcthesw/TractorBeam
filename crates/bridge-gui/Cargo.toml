@@ -40,7 +40,7 @@ ureq = { version = "3.4.0", default-features = false, features = [
 rfd = { version = "0.17.2", default-features = false }
 
 [target.'cfg(target_os = "linux")'.dependencies]
-rfd = { version = "0.17.2", default-features = false, features = ["gtk3"] }
+rfd = "0.17.2"
 
 [dev-dependencies]
 serde_yaml_ng = "0.10.0"

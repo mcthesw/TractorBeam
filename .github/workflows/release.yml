@@ -116,8 +116,7 @@ jobs:
   client-linux:
     name: Client Bundle Linux
     needs: setup
-    # Native client binaries must run on glibc 2.39 (Ubuntu/Pop!_OS 24.04).
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
       TRACTOR_BEAM_GIT_HASH: ${{ needs.setup.outputs.commit }}
@@ -159,11 +158,14 @@ jobs:
           tar -xJf "${RUNNER_TEMP}/${archive}" -C "${RUNNER_TEMP}"
           echo "${RUNNER_TEMP}/${archive%.tar.xz}/bin" >>"${GITHUB_PATH}"
 
-      - name: Build Bridge GUI
-        run: cargo build --locked --release -p tractor-beam-gui
+      - name: Install cargo-zigbuild
+        run: |
+          python3 -m venv "$RUNNER_TEMP/zigbuild"
+          "$RUNNER_TEMP/zigbuild/bin/pip" install cargo-zigbuild==0.24.1 ziglang==0.17.1
+          echo "$RUNNER_TEMP/zigbuild/bin" >> "$GITHUB_PATH"
 
-      - name: Build Injector
-        run: cargo build --locked --release -p tractor-beam-isaac-injector
+      - name: Build Linux client
+        run: cargo zigbuild --locked --release --target x86_64-unknown-linux-gnu.2.31 -p tractor-beam-gui -p tractor-beam-isaac-injector
 
       - name: Build Native Hook
         run: cargo build --locked --release -p tractor-beam-native-hook --target i686-pc-windows-gnullvm
@@ -176,8 +178,8 @@ jobs:
           set -euo pipefail
           bundle_dir="dist/TractorBeamClient"
           mkdir -p "${bundle_dir}"
-          cp target/release/tractor-beam "${bundle_dir}/"
-          cp target/release/tractor-beam-isaac-injector "${bundle_dir}/"
+          cp target/x86_64-unknown-linux-gnu/release/tractor-beam "${bundle_dir}/"
+          cp target/x86_64-unknown-linux-gnu/release/tractor-beam-isaac-injector "${bundle_dir}/"
           cp target/i686-pc-windows-gnullvm/release/tractor_beam_native_hook.dll "${bundle_dir}/"
           chmod 0755 "${bundle_dir}/tractor-beam" "${bundle_dir}/tractor-beam-isaac-injector"
           cp deploy/client.config.toml "${bundle_dir}/config.toml"
@@ -210,14 +212,20 @@ jobs:
 
       - uses: Swatinem/rust-cache@v2.9.1
 
+      - name: Install cargo-zigbuild
+        run: |
+          python3 -m venv "$RUNNER_TEMP/zigbuild"
+          "$RUNNER_TEMP/zigbuild/bin/pip" install cargo-zigbuild==0.24.1 ziglang==0.17.1
+          echo "$RUNNER_TEMP/zigbuild/bin" >> "$GITHUB_PATH"
+
       - name: Build Relay Server
-        run: cargo build --locked --release -p tractor-beam-relay
+        run: cargo zigbuild --locked --release --target x86_64-unknown-linux-gnu.2.31 -p tractor-beam-relay
 
       - name: Stage Relay Server binary
         run: |
           set -euo pipefail
           mkdir -p dist
-          cp target/release/tractor-beam-relay dist/TractorBeam-Relay-Linux-x86_64
+          cp target/x86_64-unknown-linux-gnu/release/tractor-beam-relay dist/TractorBeam-Relay-Linux-x86_64
           chmod 0755 dist/TractorBeam-Relay-Linux-x86_64
 
       - uses: actions/upload-artifact@v7.0.1

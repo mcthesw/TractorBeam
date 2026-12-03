@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.5.4](https://github.com/mcthesw/TractorBeam/compare/v0.5.3...v0.5.4) (2026-12-03)
+
+
+### Bug Fixes
+
+* build Linux clients against the Ubuntu 24.04 runtime ([fc81aed](https://github.com/mcthesw/TractorBeam/commit/fc81aed4259002e27f9dc9f648cb15ebc7b2f431))
+
+
+### Code Refactoring
+
+* **gui:** use the desktop portal for Linux save dialogs ([aa17092](https://github.com/mcthesw/TractorBeam/commit/aa170929486a0dfc87801ac1ad610a91bcc2863d))
+
 ## [0.5.3](https://github.com/mcthesw/TractorBeam/compare/v0.5.2...v0.5.3) (2026-11-23)
 
 

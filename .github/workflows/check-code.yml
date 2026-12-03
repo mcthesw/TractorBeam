@@ -76,8 +76,14 @@ jobs:
       - name: Test
         run: cargo test --locked --workspace --all-targets --all-features
 
-      - name: Build Bridge GUI
-        run: cargo build --locked --release -p tractor-beam-gui
+      - name: Install cargo-zigbuild
+        run: |
+          python3 -m venv "$RUNNER_TEMP/zigbuild"
+          "$RUNNER_TEMP/zigbuild/bin/pip" install cargo-zigbuild==0.24.1 ziglang==0.17.1
+          echo "$RUNNER_TEMP/zigbuild/bin" >> "$GITHUB_PATH"
+
+      - name: Build Linux client
+        run: cargo zigbuild --locked --release --target x86_64-unknown-linux-gnu.2.31 -p tractor-beam-gui -p tractor-beam-isaac-injector
 
       - name: Build Native Hook for Linux Client
         run: cargo build --locked --release -p tractor-beam-native-hook --target i686-pc-windows-gnullvm
@@ -86,7 +92,7 @@ jobs:
         run: python3 scripts/verify_winmm_proxy.py target/i686-pc-windows-gnullvm/release/tractor_beam_native_hook.dll
 
       - name: Build Relay Server
-        run: cargo build --locked --release -p tractor-beam-relay
+        run: cargo zigbuild --locked --release --target x86_64-unknown-linux-gnu.2.31 -p tractor-beam-relay
 
   windows:
     name: Windows targets
